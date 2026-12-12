@@ -1,0 +1,38 @@
+# Permissions minimales de l'étape 1 : lecture seule.
+# Les permissions d'écriture (création de Deployments, etc.) seront ajoutées
+# plus tard, limitées à des namespaces dédiés, avec un Role distinct.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: observability-platform
+  namespace: observability
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: observability-platform-read
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces", "pods", "services"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: observability-platform-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: observability-platform-read
+subjects:
+  - kind: ServiceAccount
+    name: observability-platform
+    namespace: observability

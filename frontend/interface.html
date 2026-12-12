@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full-Stack Observability — Cluster overview</title>
+<meta name="description" content="Kubernetes applications, metrics, logs and distributed traces in one observability workspace.">
+<style>
+:root{color-scheme:dark;--background:oklch(0.16 0.021 264);--surface:oklch(0.193 0.024 264);--sidebar:oklch(0.177 0.023 264);--raised:oklch(0.226 0.026 264);--hover:oklch(0.25 0.031 264);--foreground:oklch(0.945 0.008 255);--muted:oklch(0.62 0.022 258);--subtle:oklch(0.48 0.023 258);--border:oklch(0.284 0.023 264);--primary:oklch(0.65 0.19 258);--primary-foreground:oklch(0.99 0 0);--cyan:oklch(0.77 0.125 206);--green:oklch(0.76 0.15 161);--orange:oklch(0.78 0.145 70);--red:oklch(0.69 0.19 24);--shadow:0 16px 64px oklch(0.08 0.01 264 / .5);--font:Arial,"Helvetica Neue",sans-serif;--mono:"SFMono-Regular",Consolas,monospace;--radius:6px}
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--foreground);font:13px var(--font);letter-spacing:0}button,input,select{font:inherit}button,a,input,select{outline-offset:4px}button,a{ -webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit;text-decoration:none}svg{flex-shrink:0}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.shell{display:flex;min-height:100vh}.sidebar{width:230px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:20;transition:width .18s}.brand{display:flex;align-items:center;gap:10px;height:76px;padding:0 22px}.brand-mark{color:var(--cyan);width:29px;height:32px}.brand-name{font-size:21px;font-weight:700}.brand-name span{font-weight:400;color:var(--muted);font-size:10px;display:block;margin-top:4px}.workspace{margin:4px 15px 27px;background:var(--raised);border:1px solid var(--border);border-radius:var(--radius);padding:11px;display:flex;align-items:center;gap:10px}.workspace-logo{width:30px;height:30px;border:1px solid var(--border);border-radius:5px;display:grid;place-items:center;color:var(--cyan);background:var(--surface)}.workspace small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.workspace .icon:last-child{margin-left:auto;width:13px}.nav-label{font-size:10px;color:var(--subtle);padding:0 24px;margin-bottom:10px;font-weight:600}.nav{padding:0 12px;display:grid;gap:5px}.nav-btn{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--muted);width:100%;padding:12px 13px;border-radius:5px;text-align:left;font-size:13px}.nav-btn:hover{background:var(--raised);color:var(--foreground)}.nav-btn.active{background:color-mix(in oklab,var(--primary) 15%,transparent);color:var(--primary);box-shadow:inset 2px 0 var(--primary)}.nav-btn .count{margin-left:auto;background:color-mix(in oklab,var(--orange) 13%,transparent);color:var(--orange);font-size:10px;border-radius:4px;padding:2px 6px}.sidebar-bottom{margin-top:auto;padding:23px 12px}.stack-health{margin:20px 8px 0;padding:15px 0 0;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}.stack-health .dot{margin-right:7px}.stack-health small{display:block;color:var(--subtle);margin:8px 0 0 13px}.main{margin-left:230px;flex:1;min-width:0}.topbar{height:65px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:20px}.crumb{display:flex;align-items:center;gap:13px;color:var(--muted);font-size:12px}.crumb .slash{color:var(--subtle)}.crumb strong{font-weight:400;color:var(--foreground)}.top-actions{display:flex;align-items:center;gap:19px}.global-search{position:relative;display:flex;align-items:center;gap:9px;color:var(--muted)}.global-search input{width:185px;border:0;background:transparent;color:var(--foreground);font-size:12px}.global-search input::placeholder{color:var(--subtle)}.key{font-size:10px;border:1px solid var(--border);border-radius:3px;padding:3px 5px;color:var(--subtle)}.icon-button{border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:5px;position:relative}.icon-button:hover{background:var(--hover);color:var(--foreground)}.notification-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--orange);top:4px;right:6px}.avatar{width:29px;height:29px;border:1px solid color-mix(in oklab,var(--primary) 40%,var(--border));border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,var(--primary) 15%,var(--surface));color:var(--primary);font-size:10px;font-weight:600}.content{max-width:1600px;margin:0 auto;padding:29px 30px 20px}.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}.eyebrow{color:var(--subtle);font-size:10px;margin-bottom:8px}.heading h1{font-size:27px;font-weight:600;margin:0 0 9px}.heading p{color:var(--muted);margin:0;font-size:12px}.heading-actions{display:flex;align-items:center;gap:9px}.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;color:var(--foreground);background:var(--surface);font-size:11px;min-height:35px;white-space:nowrap}.btn:hover{background:var(--hover)}.btn .icon{width:15px;height:15px}.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground);font-weight:600}.btn.primary:hover{filter:brightness(1.1)}select{color:var(--foreground);border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:9px 30px 9px 10px;font-size:11px;cursor:pointer;min-height:35px}.status-strip{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:15px}.status-leading{display:flex;align-items:center;gap:11px;font-size:12px}.health-icon{width:26px;height:26px;background:color-mix(in oklab,var(--green) 10%,transparent);color:var(--green);display:grid;place-items:center;border-radius:50%}.health-icon .icon{width:14px;height:14px}.status-leading strong{font-weight:500}.status-leading small{color:var(--muted);font-size:11px;margin-left:12px}.status-details{display:flex;align-items:center;gap:20px;font-size:10px;color:var(--muted)}.status-details b{font-weight:400;color:var(--foreground)}.dot{width:6px;height:6px;display:inline-block;background:var(--green);border-radius:50%;flex-shrink:0}.badge{display:inline-flex;align-items:center;gap:6px;color:var(--green);background:color-mix(in oklab,var(--green) 9%,transparent);border:1px solid color-mix(in oklab,var(--green) 18%,transparent);border-radius:4px;padding:3px 7px;font-size:10px;white-space:nowrap}.badge.warning{color:var(--orange);background:color-mix(in oklab,var(--orange) 8%,transparent);border-color:color-mix(in oklab,var(--orange) 16%,transparent)}.badge.error{color:var(--red);background:color-mix(in oklab,var(--red) 9%,transparent);border-color:color-mix(in oklab,var(--red) 17%,transparent)}.badge.neutral{color:var(--muted);background:var(--raised);border-color:var(--border)}.warning .dot{background:var(--orange)}.error .dot{background:var(--red)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}.stat{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:17px 18px}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}.stat-symbol{height:28px;width:28px;display:grid;place-items:center;border-radius:5px;color:var(--primary);background:color-mix(in oklab,var(--primary) 10%,transparent)}.stat-symbol.green{color:var(--green);background:color-mix(in oklab,var(--green) 10%,transparent)}.stat-symbol.red{color:var(--red);background:color-mix(in oklab,var(--red) 10%,transparent)}.stat-symbol.orange{color:var(--orange);background:color-mix(in oklab,var(--orange) 10%,transparent)}.stat-symbol .icon{width:16px;height:16px}.stat-value{font-size:31px;font-weight:600;margin:8px 0 11px;display:flex;align-items:center;gap:10px}.trend{font-size:10px;font-weight:400;color:var(--green);display:flex;gap:3px;align-items:center}.trend .icon{width:12px;height:12px}.stat-foot{font-size:10px;color:var(--subtle)}.stat-foot b{font-weight:400;color:var(--muted)}.charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:23px}.panel{min-width:0;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius)}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 18px 0}.panel-title{font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px}.panel-title .icon{width:15px;height:15px;color:var(--muted)}.panel-subtitle{color:var(--subtle);font-size:10px;margin:7px 0 0}.legend{display:flex;gap:12px;font-size:10px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:5px}.legend i{height:6px;width:6px;border-radius:50%;background:var(--primary)}.legend i.cyan{background:var(--cyan)}.chart-values{padding:16px 18px 0;display:flex;gap:28px}.chart-value{font-size:22px;font-weight:500}.chart-value span{font-size:11px;color:var(--muted);margin-left:4px}.chart-value small{display:block;font-size:9px;color:var(--subtle);margin-top:5px}.chart{padding:10px 15px 11px;position:relative;min-height:162px}.chart svg{width:100%;height:148px;display:block;overflow:visible}.chart text{font:9px var(--font);fill:var(--subtle)}.chart .grid{stroke:var(--border);stroke-width:.6;stroke-dasharray:3 4}.chart .line{stroke:var(--primary);stroke-width:2;fill:none}.chart .line.second{stroke:var(--cyan)}.chart .area{fill:color-mix(in oklab,var(--primary) 8%,transparent)}.chart .area.second{fill:color-mix(in oklab,var(--cyan) 5%,transparent)}.chart-tooltip{display:none;position:absolute;top:7px;left:45%;background:var(--raised);border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-size:10px;box-shadow:var(--shadow);pointer-events:none}.chart:hover .chart-tooltip{display:block}.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;gap:12px}.section-head h2{font-size:14px;font-weight:500;margin:0;display:flex;gap:8px;align-items:center}.section-head h2 .num{color:var(--subtle);background:var(--raised);border:1px solid var(--border);border-radius:4px;font-size:10px;padding:2px 6px}.text-link{border:0;background:transparent;color:var(--primary);font-size:11px;display:flex;align-items:center;gap:6px;padding:0}.text-link .icon{width:13px;height:13px}.section-tools{display:flex;align-items:center;gap:10px}.updated{font-size:10px;color:var(--subtle);display:flex;align-items:center;gap:6px}.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}th{font-size:9px;color:var(--subtle);font-weight:500;background:color-mix(in oklab,var(--raised) 45%,var(--surface));padding:12px 17px}td{padding:13px 17px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}tbody tr:hover{background:var(--raised)}.app-name{display:flex;align-items:center;gap:10px;color:var(--foreground);font-weight:500}.app-icon{width:27px;height:27px;border:1px solid var(--border);border-radius:5px;display:grid;place-items:center;background:var(--raised);color:var(--primary)}.app-icon .icon{width:14px;height:14px}.app-icon.cyan{color:var(--cyan)}.app-icon.green{color:var(--green)}.app-icon.orange{color:var(--orange)}.namespace{font:10px var(--mono);color:var(--muted)}.resource{display:flex;align-items:center;gap:9px;font-size:10px}.mini-bar{width:43px;height:4px;background:var(--border);border-radius:2px;overflow:hidden}.mini-bar span{display:block;height:100%;background:var(--primary);width:var(--usage)}.mini-bar.memory span{background:var(--cyan)}.mini-bar.high span{background:var(--orange)}.table-foot{padding:11px 17px;font-size:10px;color:var(--subtle);border-top:1px solid var(--border);display:flex;justify-content:space-between}.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:23px}.services{display:grid;grid-template-columns:1fr 1fr 1fr;padding:17px 18px 18px;gap:13px}.service{padding:10px 0;display:flex;align-items:center;gap:9px}.service-logo{width:27px;height:27px;display:grid;place-items:center;color:var(--orange)}.service-logo.cyan{color:var(--cyan)}.service-logo.blue{color:var(--primary)}.service-logo.green{color:var(--green)}.service-name{font-size:10px;font-weight:500}.service-state{font-size:9px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:5px}.service-state .dot{width:4px;height:4px}.alert-row{display:flex;gap:10px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--border)}.alert-row:last-child{border-bottom:0}.alert-indicator{color:var(--orange);padding-top:1px}.alert-indicator .icon{width:15px;height:15px}.alert-indicator.critical{color:var(--red)}.alert-body{flex:1;min-width:0}.alert-title{font-size:11px;margin-bottom:6px}.alert-meta{font-size:9px;color:var(--subtle)}.alert-row time{font-size:9px;color:var(--subtle);white-space:nowrap}.alerts-list{padding-top:7px}.page-footer{display:flex;justify-content:space-between;color:var(--subtle);font-size:9px;padding-top:19px}.page-footer span{display:flex;align-items:center;gap:6px}.demo-pill{color:var(--muted);font-size:10px;border:1px solid var(--border);padding:3px 7px;border-radius:4px}.view{display:none}.view.active{display:block}.view-toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px}.filter-input{background:var(--surface);color:var(--foreground);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;min-width:230px;font-size:11px}.empty{padding:32px;text-align:center;color:var(--muted)}.overlay{position:fixed;inset:0;background:oklch(0.08 0.015 264 / .75);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}.overlay.open{display:flex}.modal{width:510px;max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow)}.modal-header{padding:20px 23px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}.modal-header h2{margin:0;font-size:18px;font-weight:500}.modal-body{padding:22px}.segmented{display:flex;border:1px solid var(--border);background:var(--background);border-radius:6px;padding:4px;gap:4px;margin-bottom:21px}.segmented button{flex:1;border:0;border-radius:4px;background:transparent;color:var(--muted);padding:9px 5px;font-size:11px}.segmented button.active{background:var(--raised);color:var(--foreground)}.form-field{display:grid;gap:8px;margin-bottom:17px}.form-field label{font-size:11px;color:var(--muted)}.form-field input,.form-field select{width:100%;padding:11px;border:1px solid var(--border);border-radius:5px;background:var(--background);color:var(--foreground);font-size:12px}.form-field input[type=file]{padding:14px;font-size:11px}.form-field input::file-selector-button{background:var(--raised);color:var(--foreground);border:1px solid var(--border);border-radius:4px;padding:6px 9px;margin-right:10px}.modal-footer{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}.form-error{color:var(--red);font-size:11px;min-height:14px}.toast{position:fixed;bottom:24px;right:24px;background:var(--raised);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);padding:14px 18px;color:var(--foreground);font-size:12px;z-index:80;display:none;gap:9px;align-items:center}.toast.show{display:flex}.toast .icon{color:var(--green)}.collapsed .sidebar{width:68px}.collapsed .main{margin-left:68px}.collapsed .brand{padding:0 19px}.collapsed .brand-name,.collapsed .workspace,.collapsed .nav-label,.collapsed .nav-btn span,.collapsed .stack-health{display:none}.collapsed .nav{padding:0 8px;margin-top:20px}.collapsed .nav-btn{justify-content:center;padding:12px}.collapsed .sidebar-bottom{padding:18px 8px}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.metrics-summary{margin-bottom:22px}.alert-controls{display:flex;align-items:center;gap:12px;margin-left:auto}.acknowledged{opacity:.5}.mobile-brand{display:none}.settings-field{padding:18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:20px}.settings-field p{color:var(--muted);font-size:11px}.switch{accent-color:var(--primary);width:17px;height:17px}
+/* ===== Grafana embed ===== */
+.grafana-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.grafana-toolbar label{font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.grafana-toolbar select,.grafana-toolbar input{background:var(--background);border:1px solid var(--border);border-radius:5px;color:var(--foreground);padding:7px 9px;font-size:11px;min-width:150px}
+.grafana-toolbar .spacer{flex:1}
+.grafana-frame-wrap{position:relative;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden;min-height:520px}
+.grafana-frame-wrap iframe{display:block;width:100%;height:calc(100vh - 260px);min-height:520px;border:0;background:var(--background)}
+.grafana-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:32px;background:var(--surface);color:var(--muted)}
+.grafana-state[hidden]{display:none}
+.grafana-state .state-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--raised);color:var(--muted)}
+.grafana-state.error .state-icon{color:var(--red);background:color-mix(in oklab,var(--red) 10%,transparent)}
+.grafana-state h3{margin:0;font-size:14px;font-weight:600;color:var(--foreground)}
+.grafana-state p{margin:0;font-size:12px;max-width:520px;line-height:1.55}
+.grafana-state code{font:11px var(--mono);background:var(--raised);padding:2px 5px;border-radius:3px;color:var(--foreground)}
+.spinner{width:26px;height:26px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.grafana-help{margin-top:14px;font-size:10px;color:var(--subtle);line-height:1.6}
+.grafana-help details{margin-top:8px;border:1px solid var(--border);border-radius:5px;padding:10px 12px;background:var(--surface)}
+.grafana-help summary{cursor:pointer;color:var(--muted);font-size:11px}
+.grafana-help ul{margin:8px 0 0 18px;padding:0}
+.grafana-help li{margin:4px 0}
+@media(min-width:1500px){.content{padding-top:34px}.chart svg{height:180px}.stat{padding:21px}.services{padding-bottom:22px}.alert-row{padding-top:17px;padding-bottom:17px}}
+@media(max-width:1100px){.sidebar{width:190px}.main{margin-left:190px}.brand{padding:0 17px}.brand-name{font-size:18px}.content{padding:24px 22px}.topbar{padding:0 22px}.status-details{gap:10px}.status-leading small{display:none}.services{grid-template-columns:1fr 1fr}.heading-actions .btn span.hide-small{display:none}.stat{padding:14px}.top-actions{gap:12px}.key{display:none}}
+@media(max-width:800px){.sidebar{width:68px}.main{margin-left:68px}.brand{padding:0 19px}.brand-name,.workspace,.nav-label,.nav-btn span,.stack-health{display:none}.nav{padding:0 8px;margin-top:20px}.nav-btn{justify-content:center;padding:12px}.sidebar-bottom{padding:18px 8px}.global-search input{width:130px}.stats{gap:10px;grid-template-columns:1fr 1fr}.charts,.bottom-grid,.metric-grid{grid-template-columns:1fr}.heading{align-items:flex-start}.heading-actions{flex-wrap:wrap;justify-content:flex-end}.heading h1{font-size:24px}.status-details>span{display:none}.top-actions{gap:7px}.content{padding:22px 18px}.topbar{padding:0 18px}.services{grid-template-columns:1fr 1fr 1fr}.status-strip{padding:12px}.crumb>span:first-child,.crumb .slash{display:none}}
+@media(max-width:520px){.sidebar{width:53px}.main,.collapsed .main{margin-left:53px}.collapsed .sidebar{width:53px}.brand,.collapsed .brand{padding:0 12px}.brand-mark{width:26px}.nav,.collapsed .nav{padding:0 5px}.nav-btn,.collapsed .nav-btn{padding:12px 7px}.sidebar-bottom{padding:18px 5px}.content{padding:20px 12px}.topbar{padding:0 12px;height:57px}.global-search{display:none}.heading{flex-direction:column;gap:16px}.heading-actions{width:100%;justify-content:flex-start}.heading h1{font-size:24px}.stat-value{font-size:27px}.stat-top{font-size:10px}.stat-foot{font-size:9px}.stat-symbol{width:23px;height:23px}.services{grid-template-columns:1fr 1fr}.status-details{display:none}.legend{gap:8px;font-size:9px}.panel-head{padding:15px 13px 0}.chart-values{padding-left:13px}.chart-value{font-size:20px}.section-tools .updated{display:none}.page-footer{line-height:1.6;gap:10px}.filter-input{min-width:0;width:100%}.view-toolbar{flex-wrap:wrap}.alert-controls{flex-wrap:wrap}.status-leading{font-size:11px}.segmented button{font-size:10px}.toast{left:65px;right:12px;bottom:12px}.demo-pill{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.status-strip.bad .health-icon{color:var(--red);background:color-mix(in oklab,var(--red) 10%,transparent)}
+.status-strip.warn .health-icon{color:var(--orange);background:color-mix(in oklab,var(--orange) 10%,transparent)}
+.notice{padding:13px 16px;border:1px solid color-mix(in oklab,var(--orange) 28%,var(--border));border-radius:var(--radius);background:color-mix(in oklab,var(--orange) 6%,transparent);color:var(--muted);font-size:11px;line-height:1.55;margin:14px 18px}
+.notice.error{border-color:color-mix(in oklab,var(--red) 30%,var(--border));background:color-mix(in oklab,var(--red) 6%,transparent)}
+.res-list{padding:6px 18px 18px;display:grid;gap:11px}
+.res-item{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 84px;gap:12px;align-items:center;font-size:11px;color:var(--muted)}
+.res-item .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--foreground)}
+.res-item .val{text-align:right;font:10px var(--mono)}
+.res-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}.res-bar span{display:block;height:100%;background:var(--primary)}.res-bar.mem span{background:var(--cyan)}
+.steps{display:grid;gap:7px;font-size:11px;color:var(--muted);margin:2px 0 12px}.steps .done{color:var(--green)}.steps .active{color:var(--foreground)}.steps .fail{color:var(--red)}
+.timeline{display:grid;gap:10px;margin-top:6px}.timeline div{font-size:11px;color:var(--muted)}.timeline b{color:var(--foreground);font-weight:500}
+.detail-block{margin-top:16px}.detail-block h3{font-size:11px;font-weight:600;margin:0 0 8px;color:var(--foreground)}.detail-block li,.detail-block p{font-size:11px;color:var(--muted);margin:4px 0}.detail-block ul{margin:0;padding-left:16px}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><defs>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9M7 5.8l9 5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l4-5 4 3 6-8"/></symbol>
+<symbol id="i-logs" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="i-traces" viewBox="0 0 24 24"><path d="M4 4h7v4H4zM8 11h9v4H8zM12 18h8v4h-8zM6 8v5h2M10 15v5h2"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M5 16v-6a7 7 0 0 1 14 0v6l2 3H3zM9 22h6M12 2v1"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.5 7a8 8 0 0 1 13-2L20 8M4 16l1.5 3a8 8 0 0 0 13-2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2zM12 9v5M12 17v.5"/></symbol>
+<symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-5-5 5 5-5 5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.1M7 17.5h.1M16 6.5h2M16 17.5h2"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 3 6 0 1 3 3 1 2 5-2 2v4l-5 3-3-2-4 1-4-4 1-4-1-3 3-4z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4M12 17v.1"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c3 5-2 6 2 10 2-1 2-3 2-4 8 9 3 14-4 14S0 16 6 9c0 4 3 4 3 4-2-5 3-6 3-11z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+</defs></svg>
+<div class="shell" id="shell">
+<aside class="sidebar" aria-label="Main navigation">
+<a class="brand" href="#" aria-label="Full-Stack Observability home"><svg class="brand-mark" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 2 13 7.5v16L16 33 3 25.5v-16zM3 9.5l13 8 13-8M16 17.5V33M9 6l13 8v8l-6 3.5-7-4V14"/></svg><div class="brand-name">Full-Stack<span>OBSERVABILITY PLATFORM</span></div></a>
+<div class="workspace"><span class="workspace-logo"><svg class="icon"><use href="#i-box"/></svg></span><div>Workspace<small>Kubernetes</small></div><svg class="icon"><use href="#i-down"/></svg></div>
+<div class="nav-label">WORKSPACE</div><nav class="nav" id="nav"></nav>
+<div class="sidebar-bottom"><button class="nav-btn" data-view="settings" title="Settings"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></button><a class="nav-btn" href="https://opentelemetry.io/docs/" target="_blank" rel="noopener" title="Documentation"><svg class="icon"><use href="#i-help"/></svg><span>Documentation <svg class="icon" style="width:11px;height:11px;vertical-align:middle"><use href="#i-arrow"/></svg></span></a><div class="stack-health" id="stack-health"><span class="dot"></span> <span id="stack-health-text">Connecting…</span></div></div>
+</aside>
+<main class="main"><header class="topbar"><div class="crumb"><button class="icon-button" id="collapse" title="Collapse navigation" aria-label="Collapse navigation"><svg class="icon"><use href="#i-panel"/></svg></button><span>Workspace</span><span class="slash">/</span><strong id="breadcrumb">Overview</strong></div><div class="top-actions"><label class="global-search"><svg class="icon" style="width:15px;height:15px"><use href="#i-search"/></svg><input id="global-search" type="search" placeholder="Search applications..." aria-label="Search applications"><span class="key">⌘ K</span></label><a class="icon-button" id="download" href="observability.html" download="observability.html" title="Download single HTML file" aria-label="Download single HTML file"><svg class="icon"><use href="#i-download"/></svg></a><button class="icon-button" data-view="alerts" title="Notifications" aria-label="Notifications"><svg class="icon"><use href="#i-bell"/></svg><i class="notification-dot"></i></button><span class="avatar" title="Workspace">OB</span></div></header>
+<div class="content"><div class="heading"><div><div class="eyebrow">YOUR OBSERVABILITY WORKSPACE</div><h1 id="page-title">Overview</h1><p id="page-description">The observed state of your Kubernetes applications.</p></div><div class="heading-actions"><select id="cluster" aria-label="Kubernetes namespace"></select><button class="btn" id="refresh"><svg class="icon"><use href="#i-refresh"/></svg><span class="hide-small">Refresh</span></button><button class="btn primary" id="add-app"><svg class="icon"><use href="#i-plus"/></svg>Add application</button></div></div>
+<section class="view active" id="view-overview" aria-label="Overview">
+<div class="status-strip" id="status-strip"></div>
+<div class="stats" id="overview-stats"></div>
+<div class="section-head"><h2>Resource usage</h2><div class="section-tools"><span class="updated" id="resource-updated"></span></div></div>
+<div class="charts" id="overview-charts"></div>
+<div class="section-head"><h2>Applications <span class="num" id="app-count">0</span></h2><button class="text-link" data-view="applications">View all applications<svg class="icon"><use href="#i-arrow"/></svg></button></div>
+<div id="overview-apps"></div>
+<div class="bottom-grid"><section class="panel"><div class="panel-head"><div><div class="panel-title"><svg class="icon"><use href="#i-server"/></svg>Observability stack</div><p class="panel-subtitle">The services behind your signals</p></div><span class="badge neutral" id="stack-badge">…</span></div><div class="services" id="services"></div></section><section class="panel"><div class="panel-head"><div class="panel-title"><svg class="icon"><use href="#i-bell"/></svg>Recent alerts <span class="badge warning" id="recent-alert-count">3 active</span></div><button class="text-link" data-view="alerts">View all<svg class="icon"><use href="#i-arrow"/></svg></button></div><div class="alerts-list" id="recent-alerts"></div></section></div>
+</section>
+<section class="view" id="view-applications" aria-label="Applications"><div class="view-toolbar"><input class="filter-input" id="app-filter" placeholder="Filter applications..." type="search" aria-label="Filter applications"><select id="app-status" aria-label="Application status"><option value="all">All statuses</option><option value="Running">Running</option><option value="Degraded">Degraded</option><option value="Error">Error</option><option value="Stopped">Stopped</option></select></div><div id="all-apps"></div><div class="section-head" style="margin-top:28px"><h2>Deployments from this platform <span class="num" id="ops-count">0</span></h2></div><div id="operations"></div></section>
+<section class="view" id="view-metrics" aria-label="Metrics — Grafana">
+  <div class="grafana-toolbar" id="metrics-toolbar"></div>
+  <div class="grafana-frame-wrap" id="metrics-frame-wrap">
+    <div class="grafana-state" id="metrics-state" role="status" aria-live="polite"></div>
+  </div>
+  <div class="grafana-help" id="metrics-help"></div>
+</section>
+<section class="view" id="view-logs" aria-label="Logs — Grafana Loki">
+  <div class="grafana-toolbar" id="logs-toolbar"></div>
+  <div class="grafana-frame-wrap" id="logs-frame-wrap">
+    <div class="grafana-state" id="logs-state" role="status" aria-live="polite"></div>
+  </div>
+  <div class="grafana-help" id="logs-help"></div>
+</section>
+<section class="view" id="view-traces" aria-label="Traces — Grafana Tempo">
+  <div class="grafana-toolbar" id="traces-toolbar"></div>
+  <div class="grafana-frame-wrap" id="traces-frame-wrap">
+    <div class="grafana-state" id="traces-state" role="status" aria-live="polite"></div>
+  </div>
+  <div class="grafana-help" id="traces-help"></div>
+</section>
+<section class="view" id="view-alerts" aria-label="Alerts"><div class="view-toolbar"><span class="badge warning" id="active-alert-count">0 active alerts</span><select id="alert-filter" aria-label="Filter alerts"><option value="active">Active alerts</option><option value="all">All alerts</option><option value="acknowledged">Silenced</option></select></div><div class="panel" id="alert-content"></div></section>
+<section class="view" id="view-settings" aria-label="Settings"><div class="panel"><div class="settings-field"><div>Workspace name<p>Label shown in the sidebar (stored in this browser)</p></div><input class="filter-input" id="workspace-name" value="Workspace" aria-label="Workspace name"></div><div class="settings-field"><div>Live updates<p>Re-read the backend every 30 seconds</p></div><input class="switch" type="checkbox" id="live-updates" aria-label="Live updates"></div><div class="settings-field"><div>Backend URL<p>Leave empty when this page is served by the backend (/ui)</p></div><input class="filter-input" id="backend-url" placeholder="http://localhost:8000" aria-label="Backend URL"></div><div class="settings-field"><div>API key<p>Sent as X-API-Key; kept for this browser session only</p></div><input class="filter-input" id="api-key" type="password" autocomplete="off" placeholder="Only if API_KEY is set on the backend" aria-label="API key"></div><div class="settings-field"><span class="updated" id="grafana-summary"></span><button class="btn primary" id="save-settings"><svg class="icon"><use href="#i-check"/></svg>Save and reconnect</button></div></div></section>
+<footer class="page-footer"><span><span class="dot"></span> Namespace <b id="footer-cluster">—</b></span><span id="last-update">Not synced yet</span></footer>
+</div></main></div>
+<div class="overlay" id="app-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><form class="modal" id="application-form"><div class="modal-header"><h2 id="modal-title">Deploy a new application</h2><button class="icon-button" type="button" id="close-modal" title="Close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="modal-body"><div class="segmented" id="import-tabs"><button type="button" class="active" data-mode="zip">ZIP archive</button><button type="button" data-mode="github">GitHub repository</button></div><div class="form-field"><label for="application-name">Application name</label><input id="application-name" name="name" required placeholder="e.g. payment-service" pattern="[a-z0-9][a-z0-9\-]*" title="Lowercase letters, digits and hyphens"></div><div class="form-field"><label for="application-namespace">Target namespace (must already exist)</label><select id="application-namespace"></select></div><div class="form-field"><label for="app-port">Container port</label><input id="app-port" type="number" min="1" max="65535" value="8080"></div><div class="form-field"><label for="app-replicas">Replicas</label><input id="app-replicas" type="number" min="1" max="10" value="1"></div><div id="mode-fields"></div><div class="steps" id="deploy-steps"></div><div class="form-error" id="form-error" role="alert"></div></div><div class="modal-footer"><button class="btn" type="button" id="cancel-modal">Close</button><button class="btn primary" type="submit" id="submit-app"><svg class="icon"><use href="#i-plus"/></svg>Import and deploy</button></div></form></div>
+<div class="overlay" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><div class="modal"><div class="modal-header"><h2 id="detail-title">Application</h2><button type="button" class="icon-button" id="close-detail" aria-label="Close details" title="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="modal-body" id="detail-body"></div></div></div>
+<div class="toast" id="toast" role="status"><svg class="icon"><use href="#i-circle-check"/></svg><span></span></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const icon=(name,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const escapeHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const navigation=[['overview','Overview','grid'],['applications','Applications','box'],['metrics','Metrics','chart'],['logs','Logs','logs'],['traces','Traces','traces'],['alerts','Alerts','bell']];
+const descriptions={overview:'The observed state of your Kubernetes applications.',applications:'Workloads discovered in the selected namespace, and applications deployed from this platform.',metrics:'Prometheus dashboards, served by Grafana.',logs:'Explore Loki logs inside Grafana.',traces:'Follow distributed traces with Grafana Tempo.',alerts:'Alerts currently reported by Alertmanager.',settings:'Connection to the backend and workspace options.'};
+
+/* ============================================================
+ * Accès au backend
+ * ============================================================ */
+const store={
+  get(k,area='local'){try{return window[area+'Storage'].getItem(k)}catch(_){return null}},
+  set(k,v,area='local'){try{window[area+'Storage'].setItem(k,v)}catch(_){}},
+  del(k,area='local'){try{window[area+'Storage'].removeItem(k)}catch(_){}}
+};
+let apiBase=(store.get('obs_api_base')??(location.protocol==='file:'?'http://localhost:8000':'')).replace(/\/$/,'');
+let apiKey=store.get('obs_api_key','session')||'';
+class ApiError extends Error{constructor(message,status){super(message);this.status=status}}
+async function api(path,{method='GET',json,form,timeout=30000}={}){
+  const headers={};if(apiKey)headers['X-API-Key']=apiKey;
+  let body;
+  if(json!==undefined){headers['Content-Type']='application/json';body=JSON.stringify(json)}else if(form){body=form}
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout);
+  let res;
+  try{res=await fetch(apiBase+path,{method,headers,body,signal:ctl.signal})}
+  catch(e){throw new ApiError(e.name==='AbortError'?'The backend did not answer in time.':'Backend unreachable at '+(apiBase||location.origin)+'.',0)}
+  finally{clearTimeout(timer)}
+  if(!res.ok){
+    let msg='HTTP '+res.status;
+    try{const d=await res.json(),det=d.detail;
+      if(typeof det==='string')msg=det;
+      else if(Array.isArray(det))msg=det.map(x=>x.msg).join('; ');
+      else if(det&&det.message)msg=det.message}catch(_){}
+    throw new ApiError(msg,res.status)
+  }
+  return res.status===204?null:res.json();
+}
+
+/* ============================================================
+ * État
+ * ============================================================ */
+let currentView='overview',namespace=store.get('obs_namespace')||'',namespaces=[],apps=[],alerts=[],operations=[],telemetry=null,resources=null,lastSync=null;
+let importMode='zip',deploying=false,toastTimer,liveTimer,lastFocus;
+const errors={namespaces:'',apps:'',resources:'',telemetry:'',alerts:'',operations:''},errorCodes={};
+const detailCache={};
+
+const num=(v,d=0)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
+function timeAgo(iso){if(!iso)return '';const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'}
+async function guard(key,fn){try{const r=await fn();errors[key]='';errorCodes[key]=0;return r}catch(e){errors[key]=e.message;errorCodes[key]=e.status??-1;return null}}
+
+async function loadNamespaces(){
+  const list=await guard('namespaces',()=>api('/api/namespaces'));
+  if(!list)return;
+  namespaces=list.map(n=>n.name);
+  if(!namespaces.includes(namespace)){
+    namespace=namespaces.includes('boutique')?'boutique':(namespaces.find(n=>!n.startsWith('kube-')&&n!=='default'&&!n.startsWith('local-path'))||(namespaces.includes('default')?'default':namespaces[0])||'');
+  }
+  store.set('obs_namespace',namespace);
+}
+const podBelongs=(pod,dep)=>new RegExp('^'+dep.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'-[a-z0-9]{4,12}-[a-z0-9]{4,6}$').test(pod);
+async function loadApps(){
+  if(!namespace){apps=[];return}
+  const ns=encodeURIComponent(namespace);
+  const [disc,res]=await Promise.all([guard('apps',()=>api('/api/discovery/'+ns)),guard('resources',()=>api('/api/resources/'+ns))]);
+  if(!disc){apps=[];resources=null;return}
+  resources=res?res.resource_analysis:null;
+  const usagePods=resources?resources.pods:[];
+  apps=disc.deployments.map(d=>{
+    const mine=usagePods.filter(p=>podBelongs(p.pod,d.name));
+    const sum=k=>{const v=mine.flatMap(p=>p.containers.map(c=>c[k])).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null};
+    const ready=d.ready_replicas,replicas=d.replicas;
+    const status=replicas===0?'Stopped':ready>=replicas?'Running':ready>0?'Degraded':'Error';
+    return{name:d.name,ns:namespace,status,ready,replicas,pods:`${ready} / ${replicas}`,images:d.images,cpu:sum('cpu_millicores'),memory:sum('memory_mib'),type:'box',color:'blue'};
+  });
+}
+async function loadTelemetry(){telemetry=await guard('telemetry',()=>api('/api/telemetry/status'))||telemetry}
+async function loadAlerts(){
+  const r=await guard('alerts',()=>api('/api/telemetry/alerts'));
+  if(!r)return;
+  alerts=(r.alerts||[]).map((a,i)=>{const l=a.labels||{},an=a.annotations||{};
+    return{id:a.fingerprint||i,title:an.summary||l.alertname||'Alert',severity:l.severity==='critical'?'critical':'warning',
+      meta:[an.description,l.namespace,l.pod||l.deployment].filter(Boolean).join(' · ')||l.alertname||'',time:timeAgo(a.startsAt),acked:(a.status||{}).state==='suppressed'}});
+}
+async function loadOperations(){const r=await guard('operations',()=>api('/api/apps?limit=100'));if(r)operations=r}
+
+async function refresh(silent=false){
+  await loadNamespaces();
+  renderNamespaceSelects();
+  await Promise.all([loadApps(),loadTelemetry(),loadAlerts(),loadOperations()]);
+  lastSync=new Date();
+  renderAll();
+  if(!silent)notify(errors.namespaces?errors.namespaces:'Data refreshed from the backend');
+}
+
+/* ============================================================
+ * Rendu
+ * ============================================================ */
+function notify(message){clearTimeout(toastTimer);$('#toast span').textContent=message;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500)}
+function renderNav(){const count=alerts.filter(a=>!a.acked).length;$('#nav').innerHTML=navigation.map(([id,label,i])=>`<button class="nav-btn ${id===currentView?'active':''}" data-view="${id}" title="${label}" ${id===currentView?'aria-current="page"':''}>${icon(i)}<span>${label}</span>${id==='alerts'&&count?`<span class="count">${count}</span>`:''}</button>`).join('')}
+function renderNamespaceSelects(){
+  const opts=namespaces.map(n=>`<option value="${escapeHtml(n)}" ${n===namespace?'selected':''}>◈ &nbsp; ${escapeHtml(n)}</option>`).join('');
+  $('#cluster').innerHTML=opts||'<option>No namespace</option>';
+  const cur=$('#application-namespace').value||namespace;
+  $('#application-namespace').innerHTML=namespaces.map(n=>`<option ${n===cur?'selected':''}>${escapeHtml(n)}</option>`).join('');
+}
+function statusBadge(status){const cls=status==='Error'?'error':status==='Degraded'?'warning':status==='Stopped'?'neutral':'';return `<span class="badge ${cls}"><span class="dot"></span>${escapeHtml(status)}</span>`}
+const noticeHtml=(msg,kind='')=>`<div class="notice ${kind}">${escapeHtml(msg)}</div>`;
+
+function renderStatusStrip(){
+  const el=$('#status-strip');
+  if(errors.namespaces){
+    el.className='status-strip bad';
+    el.innerHTML=`<div class="status-leading"><span class="health-icon">${icon('error')}</span><strong>${errorCodes.namespaces===0?'Backend not reachable':errorCodes.namespaces===401?'API key required':'Backend error'}</strong><small>${escapeHtml(errors.namespaces)}${/key/i.test(errors.namespaces)?' — set the API key in Settings.':''}</small></div><div class="status-details"><span class="badge error"><span class="dot"></span>${errorCodes.namespaces===0?'Disconnected':'Error '+errorCodes.namespaces}</span></div>`;
+    return;
+  }
+  const entries=telemetry?Object.entries(telemetry):[];
+  const ok=entries.filter(([,v])=>v.status==='connected').length,all=entries.length&&ok===entries.length;
+  el.className='status-strip'+(all?'':' warn');
+  el.innerHTML=`<div class="status-leading"><span class="health-icon">${icon(all?'check':'error')}</span><strong>${ok} / ${entries.length||4} observability sources connected</strong><small>${namespaces.length} namespaces · ${apps.length} applications in ${escapeHtml(namespace||'—')}</small></div><div class="status-details">${entries.map(([k,v])=>`<span>${escapeHtml(k)} <b>${v.status==='connected'?'up':escapeHtml(v.status)}</b></span>`).join('')}<span class="badge"><span class="dot"></span>Backend connected</span></div>`;
+}
+function stats(){
+  const running=apps.filter(a=>a.status==='Running').length,errs=apps.filter(a=>a.status==='Error'||a.status==='Degraded').length;
+  const active=alerts.filter(a=>!a.acked),crit=active.filter(a=>a.severity==='critical').length;
+  const items=[['Total applications',apps.length,'box','',`<b>${escapeHtml(namespace||'—')}</b> namespace`],
+    ['Running applications',running,'circle-check','green',`<b>${apps.length?Math.round(running/apps.length*100):0}%</b> of discovered applications`],
+    ['Degraded or in error',errs,'error','red','Not all replicas are ready'],
+    ['Active alerts',errors.alerts?'—':active.length,'bell','orange',errors.alerts?'Alertmanager unavailable':`<b>${crit} critical</b> · ${active.length-crit} warnings`]];
+  $('#overview-stats').innerHTML=items.map(([label,value,i,color,foot])=>`<article class="stat"><div class="stat-top">${label}<span class="stat-symbol ${color}">${icon(i)}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></article>`).join('');
+  $('#app-count').textContent=apps.length;
+}
+function resourcePanel(kind){
+  const cpu=kind==='cpu',key=cpu?'cpu':'memory';
+  const rows=apps.filter(a=>a[key]!=null).sort((a,b)=>b[key]-a[key]).slice(0,8),max=rows.length?rows[0][key]||1:1;
+  const total=resources?(cpu?(resources.total_cpu_cores==null?null:resources.total_cpu_cores*1000):resources.total_memory_mib):null;
+  let body;
+  if(errors.resources)body=noticeHtml('Usage unavailable: '+errors.resources,'error');
+  else if(!rows.length)body=noticeHtml('No usage data returned by Prometheus for this namespace.');
+  else body=`<div class="res-list">${rows.map(r=>`<div class="res-item"><span class="name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</span><div class="res-bar ${cpu?'':'mem'}"><span style="width:${Math.max(2,r[key]/max*100)}%"></span></div><span class="val">${num(r[key],cpu?1:0)} ${cpu?'m':'MiB'}</span></div>`).join('')}</div>`;
+  return `<article class="panel"><div class="panel-head"><div><div class="panel-title">${cpu?'CPU usage':'Memory usage'}</div><p class="panel-subtitle">Current usage per application · ${escapeHtml(namespace||'—')}</p></div></div><div class="chart-values"><div class="chart-value">${num(total,cpu?1:0)}<span>${cpu?'millicores':'MiB'}</span><small>Total in namespace</small></div></div>${body}</article>`;
+}
+function charts(){$('#overview-charts').innerHTML=resourcePanel('cpu')+resourcePanel('memory');$('#resource-updated').innerHTML=lastSync?`<span class="dot"></span> Prometheus · ${lastSync.toLocaleTimeString('en-GB')}`:''}
+function appTable(data,overview=false){
+  if(errors.apps)return noticeHtml('Applications could not be discovered: '+errors.apps,'error');
+  const maxCpu=Math.max(1,...apps.map(a=>a.cpu||0)),maxMem=Math.max(1,...apps.map(a=>a.memory||0));
+  const cell=(v,max,unit,cls,d)=>v==null?'—':`<div class="resource"><div class="mini-bar ${cls}" style="--usage:${Math.max(2,v/max*100)}%"><span></span></div>${num(v,d)} ${unit}</div>`;
+  return `<div class="table-wrap"><table><thead><tr><th>APPLICATION NAME</th><th>NAMESPACE</th><th>STATUS</th><th>PODS READY</th><th>CPU</th><th>MEMORY</th><th></th></tr></thead><tbody>${data.length?data.map(a=>`<tr><td><button class="app-name" data-app="${escapeHtml(a.name)}" style="border:0;background:transparent;padding:0;font:inherit;color:var(--foreground)"><span class="app-icon ${a.color}">${icon(a.type)}</span>${escapeHtml(a.name)}</button></td><td><span class="namespace">${escapeHtml(a.ns)}</span></td><td>${statusBadge(a.status)}</td><td>${a.pods}</td><td>${cell(a.cpu,maxCpu,'m','',1)}</td><td>${cell(a.memory,maxMem,'MiB','memory',0)}</td><td><button class="icon-button" data-app="${escapeHtml(a.name)}" aria-label="Details for ${escapeHtml(a.name)}" title="Application details">${icon('chevron')}</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No applications found in this namespace</td></tr>'}</tbody></table><div class="table-foot"><span>Showing ${data.length} of ${apps.length} applications</span><span>${overview?'Auto-discovered from Kubernetes':'Read-only observation'}</span></div></div>`;
+}
+function renderApps(){
+  const query=$('#app-filter').value.toLowerCase(),status=$('#app-status').value;
+  $('#overview-apps').innerHTML=appTable(apps.slice(0,5),true);
+  $('#all-apps').innerHTML=appTable(apps.filter(a=>a.name.toLowerCase().includes(query)&&(status==='all'||a.status===status)));
+}
+function stageBadge(s){const cls=s==='failed'?'error':s==='awaiting_input'?'warning':['deployed','observed','built','analyzed'].includes(s)?'':'neutral';return `<span class="badge ${cls}"><span class="dot"></span>${escapeHtml(s.replace('_',' '))}</span>`}
+function renderOperations(){
+  $('#ops-count').textContent=operations.length;
+  if(errors.operations){$('#operations').innerHTML=noticeHtml('Operations unavailable: '+errors.operations,'error');return}
+  $('#operations').innerHTML=`<div class="table-wrap"><table><thead><tr><th>NAME</th><th>SOURCE</th><th>STAGE</th><th>UPDATED</th><th>ERROR</th><th></th></tr></thead><tbody>${operations.length?operations.map(o=>`<tr><td><span class="app-name">${escapeHtml(o.name)}</span></td><td><span class="namespace">${escapeHtml(o.source_type)}</span></td><td>${stageBadge(o.status)}</td><td>${timeAgo(o.updated_at)}</td><td>${escapeHtml(o.error||'')}</td><td><button class="icon-button" data-op="${escapeHtml(o.id)}" aria-label="History of ${escapeHtml(o.name)}" title="History">${icon('chevron')}</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nothing deployed from this platform yet</td></tr>'}</tbody></table></div>`;
+}
+function renderServices(){
+  const meta={prometheus:['Prometheus','Metrics','flame',''],loki:['Loki','Logs','logs','cyan'],tempo:['Tempo','Traces','traces','blue'],alertmanager:['Alertmanager','Alerting','bell','']};
+  const entries=telemetry?Object.entries(telemetry):[];
+  const grafanaOk=Boolean(GRAFANA_CONFIG.baseUrl);
+  const cells=entries.map(([k,v])=>{const m=meta[k]||[k,'','box',''];return `<div class="service"><span class="service-logo ${m[3]}">${icon(m[2])}</span><div class="service-name">${m[0]}<div class="service-state"><span class="dot" style="background:${v.status==='connected'?'var(--green)':'var(--red)'}"></span>${v.status==='connected'?m[1]:escapeHtml(v.status)}</div></div></div>`}).concat([`<div class="service"><span class="service-logo green">${icon('chart')}</span><div class="service-name">Grafana<div class="service-state"><span class="dot" style="background:${grafanaOk?'var(--green)':'var(--orange)'}"></span>${grafanaOk?'Configured':'Not configured'}</div></div></div>`]);
+  $('#services').innerHTML=errors.telemetry?noticeHtml('Status unavailable: '+errors.telemetry,'error'):cells.join('');
+  const ok=entries.filter(([,v])=>v.status==='connected').length;
+  const sh=$('#stack-health-text'),sd=$('#stack-health .dot');
+  const bad=Boolean(errors.namespaces),allUp=entries.length>0&&ok===entries.length;
+  sh.textContent=bad?'Backend unavailable':!entries.length?'Checking sources…':allUp?'All sources reachable':(entries.length-ok)+' source(s) unreachable';
+  sd.style.background=bad?'var(--red)':allUp?'var(--green)':'var(--orange)';
+  const b=$('#stack-badge');b.className='badge '+(entries.length&&ok===entries.length?'':'warning');b.innerHTML=`<span class="dot"></span>${ok} / ${entries.length||4} reachable`;
+}
+function renderAlerts(){
+  const active=alerts.filter(a=>!a.acked),filter=$('#alert-filter').value;
+  $('#recent-alert-count').textContent=active.length+' active';$('#active-alert-count').textContent=active.length+' active alerts';
+  const row=a=>`<div class="alert-row ${a.acked?'acknowledged':''}"><span class="alert-indicator ${a.severity}">${icon(a.severity==='critical'?'error':'alert')}</span><div class="alert-body"><div class="alert-title">${escapeHtml(a.title)}</div><div class="alert-meta">${escapeHtml(a.meta)}</div></div><div class="alert-controls"><span class="badge ${a.severity==='critical'?'error':'warning'}">${a.severity}</span>${a.acked?'<span class="badge neutral">silenced</span>':''}<time>${escapeHtml(a.time)}</time></div></div>`;
+  if(errors.alerts){const n=noticeHtml('Alertmanager unavailable: '+errors.alerts,'error');$('#recent-alerts').innerHTML=n;$('#alert-content').innerHTML=n;renderNav();return}
+  $('#recent-alerts').innerHTML=active.length?active.slice(0,2).map(row).join(''):'<div class="empty">No active alerts</div>';
+  const shown=alerts.filter(a=>filter==='all'||(filter==='active'?!a.acked:a.acked));
+  $('#alert-content').innerHTML=shown.length?shown.map(row).join(''):'<div class="empty">No alerts in this view</div>';
+  renderNav();
+}
+function renderSettings(){
+  $('#backend-url').value=apiBase;$('#api-key').value=apiKey;
+  $('#grafana-summary').textContent=grafanaConfigError?'Grafana config unreadable: '+grafanaConfigError:GRAFANA_CONFIG.baseUrl?'Grafana: '+GRAFANA_CONFIG.baseUrl:'Grafana is not configured on the backend';
+}
+function renderAll(){
+  renderNamespaceSelects();renderStatusStrip();stats();charts();renderApps();renderOperations();renderServices();renderAlerts();renderSettings();
+  $('#footer-cluster').textContent=namespace||'—';
+  $('#last-update').textContent=lastSync?'Last synced '+lastSync.toLocaleTimeString('en-GB'):'Not synced yet';
+  renderGrafanaAll();
+}
+
+function showView(id){
+  if(!descriptions[id])return;
+  currentView=id;
+  $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+id));
+  $('#page-title').textContent=id[0].toUpperCase()+id.slice(1);
+  $('#breadcrumb').textContent=$('#page-title').textContent;
+  $('#page-description').textContent=descriptions[id];
+  document.title=$('#page-title').textContent+' — Full-Stack Observability';
+  renderNav();window.scrollTo(0,0);
+  if(GRAFANA_VIEWS[id])loadGrafanaView(id);
+}
+function closeModal(id){$(id).classList.remove('open');lastFocus?.focus()}
+function openModal(id){lastFocus=document.activeElement;$(id).classList.add('open');setTimeout(()=>$(id).querySelector('input,button')?.focus(),0)}
+
+/* ---------- Détail d'une application observée ---------- */
+async function openAppDetail(name){
+  const a=apps.find(x=>x.name===name);if(!a)return;
+  $('#detail-title').textContent=a.name;
+  const base=`<div class="section-head">${statusBadge(a.status)}<span class="namespace">${escapeHtml(a.ns)}</span></div><div class="settings-field"><span>Ready pods</span><strong>${a.pods}</strong></div><div class="settings-field"><span>CPU usage</span><strong>${a.cpu==null?'—':num(a.cpu,1)+' m'}</strong></div><div class="settings-field"><span>Memory</span><strong>${a.memory==null?'—':num(a.memory,0)+' MiB'}</strong></div><div class="detail-block"><h3>Images</h3><ul>${a.images.map(i=>`<li>${escapeHtml(i)}</li>`).join('')}</ul></div>`;
+  $('#detail-body').innerHTML=base+'<div class="detail-block" id="detail-extra"><p>Loading technologies and dependencies…</p></div>';
+  openModal('#detail-modal');
+  const ns=a.ns;
+  if(!detailCache[ns]){
+    const [tech,deps]=await Promise.all([api('/api/analysis/'+encodeURIComponent(ns)).catch(e=>({error:e.message})),api('/api/dependencies/'+encodeURIComponent(ns)).catch(e=>({error:e.message}))]);
+    detailCache[ns]={tech,deps};
+  }
+  const {tech,deps}=detailCache[ns],box=$('#detail-extra');if(!box)return;
+  const t=(tech.technologies||[]).filter(x=>x.deployment===name),out=(deps.dependencies||[]).filter(x=>x.source===name),inn=(deps.dependencies||[]).filter(x=>x.target===name);
+  box.innerHTML=`<h3>Detected technologies</h3>${tech.error?noticeHtml(tech.error,'error'):t.length?`<ul>${t.map(x=>`<li>${escapeHtml(x.technology||'unknown')}${x.version?' '+escapeHtml(x.version):''} · ${escapeHtml(x.component_type||'')} · confidence ${escapeHtml(x.confidence)}<br><span style="color:var(--subtle)">${escapeHtml(x.evidence||'')}</span></li>`).join('')}</ul>`:'<p>None detected.</p>'}<h3 style="margin-top:14px">Dependencies</h3>${deps.error?noticeHtml(deps.error,'error'):`<p>Calls: ${out.length?out.map(d=>escapeHtml(d.target)).join(', '):'none found'}</p><p>Called by: ${inn.length?inn.map(d=>escapeHtml(d.source)).join(', '):'none found'}</p>`}`;
+}
+async function openOperation(id){
+  $('#detail-title').textContent='Deployment history';
+  $('#detail-body').innerHTML='<p>Loading…</p>';openModal('#detail-modal');
+  try{const o=await api('/api/apps/'+encodeURIComponent(id));
+    $('#detail-body').innerHTML=`<div class="section-head"><strong>${escapeHtml(o.name)}</strong>${stageBadge(o.status)}</div>${o.error?noticeHtml(o.error,'error'):''}<div class="timeline">${(o.events||[]).map(e=>`<div><b>${escapeHtml(e.stage.replace('_',' '))}</b> · ${new Date(e.timestamp).toLocaleTimeString('en-GB')}<br>${escapeHtml(e.message)}</div>`).join('')}</div>`}
+  catch(e){$('#detail-body').innerHTML=noticeHtml(e.message,'error')}
+}
+
+/* ---------- Import et déploiement (scénario B) ---------- */
+function modeFields(){
+  const gh=importMode==='github';
+  $('#mode-fields').innerHTML=(gh?'<div class="form-field"><label for="github-url">GitHub repository URL</label><input id="github-url" required type="url" placeholder="https://github.com/team/application"></div><div class="form-field"><label for="github-ref">Branch, tag or commit (optional)</label><input id="github-ref" placeholder="main"></div><div class="form-field"><label for="github-token">Access token (private repository only, never stored)</label><input id="github-token" type="password" autocomplete="off"></div>':'<div class="form-field"><label for="zip-file">Application archive (.zip)</label><input id="zip-file" type="file" accept=".zip" required></div>')+'<div class="form-field"><label for="dockerfile">Dockerfile (optional if the project already contains one)</label><input id="dockerfile" type="file"></div>';
+  $$('#import-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.mode===importMode));
+  $('#form-error').textContent='';
+}
+function setSteps(list){$('#deploy-steps').innerHTML=list.map(([label,state])=>`<div class="${state}">${state==='done'?'✓':state==='fail'?'✕':state==='active'?'…':'·'} ${escapeHtml(label)}</div>`).join('')}
+async function submitApplication(e){
+  e.preventDefault();if(deploying)return;
+  const fail=m=>{$('#form-error').textContent=m};
+  const name=$('#application-name').value.trim(),ns=$('#application-namespace').value,port=Number($('#app-port').value),replicas=Number($('#app-replicas').value);
+  if(!ns)return fail('No namespace available: the backend could not list the cluster namespaces.');
+  let ghUrl='';
+  if(importMode==='github'){let u;try{u=new URL($('#github-url').value)}catch{return fail('Enter a valid GitHub repository URL.')}
+    if(u.protocol!=='https:'||u.hostname!=='github.com'||u.pathname.split('/').filter(Boolean).length<2)return fail('Use an HTTPS GitHub repository URL.');ghUrl=u.href}
+  fail('');deploying=true;$('#submit-app').disabled=true;
+  const labels=['Import the application','Provide the Dockerfile','Analyse the source','Build the image and deploy','Refresh observed state'];
+  const st=labels.map(l=>[l,'todo']);const upd=(i,s)=>{st[i][1]=s;setSteps(st)};
+  let opId=null;
+  try{
+    upd(0,'active');
+    let op;
+    if(importMode==='zip'){const f=new FormData();f.append('file',$('#zip-file').files[0]);f.append('name',name);op=await api('/api/apps/upload',{method:'POST',form:f,timeout:300000})}
+    else{const body={url:ghUrl,name};const ref=$('#github-ref').value.trim(),tok=$('#github-token').value;if(ref)body.ref=ref;if(tok)body.token=tok;op=await api('/api/apps/github',{method:'POST',json:body,timeout:300000})}
+    opId=op.id;upd(0,'done');
+    const df=$('#dockerfile').files[0];
+    if(df){upd(1,'active');await api(`/api/apps/${opId}/dockerfile`,{method:'POST',json:{content:await df.text(),directory:'.'}});upd(1,'done')}else upd(1,'done');
+    upd(2,'active');await api(`/api/apps/${opId}/analyze`,{method:'POST',timeout:300000});
+    const after=await api('/api/apps/'+opId);
+    if(after.status!=='analyzed'){upd(2,'fail');const last=(after.events||[]).slice(-1)[0];throw new Error('Analysis stopped at "'+after.status.replace('_',' ')+'"'+(last?': '+last.message:'.'))}
+    upd(2,'done');
+    upd(3,'active');await api(`/api/apps/${opId}/build-deploy`,{method:'POST',json:{namespace:ns,port,replicas},timeout:1200000});upd(3,'done');
+    upd(4,'active');
+    if(ns!==namespace){namespace=ns;store.set('obs_namespace',ns)}
+    await refresh(true);upd(4,'done');
+    notify('Application deployed in namespace '+ns);
+    showView('applications');
+    setTimeout(()=>{closeModal('#app-modal');setSteps([])},900);
+  }catch(err){
+    const active=st.findIndex(s=>s[1]==='active');if(active>=0)upd(active,'fail');
+    fail(err.message+(opId?' (operation '+opId.slice(0,8)+'…, see "Deployments from this platform")':''));
+    loadOperations().then(renderOperations);
+  }finally{deploying=false;$('#submit-app').disabled=false}
+}
+
+/* ============================================================
+ * Intégration Grafana (iframes) — configuration lue depuis le backend
+ * ============================================================ */
+/* Configuration Grafana : lue depuis le backend (GET /api/config/grafana),
+ * donc définie par GRAFANA_URL et GRAFANA_DASHBOARD_METRICS / _LOGS / _TRACES.
+ * Rien à éditer dans ce fichier. */
+const GRAFANA_CONFIG = {
+  baseUrl: "",
+  dashboards: { metrics: "", logs: "", traces: "" },
+  variables: { app: null, namespace: null },
+  defaults: { theme: "dark", kiosk: "", refresh: "30s", from: "now-1h", to: "now" },
+};
+let grafanaConfigError = "";
+async function loadGrafanaConfig() {
+  try {
+    const c = await api('/api/config/grafana');
+    GRAFANA_CONFIG.baseUrl = (c.base_url || "").replace(/\/$/, "");
+    GRAFANA_CONFIG.dashboards = Object.assign({ metrics: "", logs: "", traces: "" }, c.dashboards || {});
+    GRAFANA_CONFIG.variables = { app: (c.variables || {}).app || null, namespace: (c.variables || {}).namespace || null };
+    grafanaConfigError = "";
+  } catch (e) { grafanaConfigError = e.message; }
+}
+
+/* =============================================================
+ * MODULE GRAFANA — génération d'URL et gestion d'iframe
+ * ============================================================= */
+const GRAFANA_VIEWS = {
+  metrics: { label: "Metrics", icon: "chart" },
+  logs:    { label: "Logs",    icon: "logs"  },
+  traces:  { label: "Traces",  icon: "traces"},
+};
+
+function grafanaIsConfigured(view) {
+  return Boolean(GRAFANA_CONFIG.baseUrl && GRAFANA_CONFIG.dashboards[view]);
+}
+
+function buildGrafanaUrl(view, opts = {}) {
+  const cfg = GRAFANA_CONFIG;
+  if (!grafanaIsConfigured(view)) return null;
+  const uid = cfg.dashboards[view];
+  const path = `/d/${encodeURIComponent(uid)}/embed`;
+  const params = new URLSearchParams();
+  const d = cfg.defaults;
+  if (d.theme)   params.set("theme", d.theme);
+  if (d.kiosk)   params.set("kiosk", d.kiosk);
+  if (d.refresh) params.set("refresh", d.refresh);
+  if (d.from)    params.set("from", d.from);
+  if (d.to)      params.set("to", d.to);
+  const app = opts.app || "";
+  const ns  = opts.namespace || namespace;
+  if (cfg.variables.app && app)        params.set(cfg.variables.app, app);
+  if (cfg.variables.namespace)         params.set(cfg.variables.namespace, ns);
+  return `${cfg.baseUrl.replace(/\/$/, "")}${path}?${params.toString()}`;
+}
+
+function renderGrafanaToolbar(view) {
+  const el = $("#" + view + "-toolbar");
+  if (!el) return;
+  const configured = grafanaIsConfigured(view);
+  const appsForCluster = apps.map(a => a.name);
+  el.innerHTML = `
+    <label>Application
+      <select id="${view}-filter-app" ${configured ? "" : "disabled"}>
+        <option value="">— Toutes —</option>
+        ${appsForCluster.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("")}
+      </select>
+    </label>
+    <label>Namespace
+      <select id="${view}-filter-ns" ${configured ? "" : "disabled"}>
+        ${namespaces.map(n => `<option value="${escapeHtml(n)}" ${n === namespace ? "selected" : ""}>${escapeHtml(n)}</option>`).join("")}
+      </select>
+    </label>
+    <div class="spacer"></div>
+    <button class="btn" id="${view}-reload" ${configured ? "" : "disabled"}>${icon("refresh")}Recharger</button>
+    <a class="btn" id="${view}-open" target="_blank" rel="noopener" ${configured ? "" : 'aria-disabled="true"'} href="#">${icon("arrow")}Ouvrir dans Grafana</a>
+  `;
+  if (!configured) return;
+  const apply = () => loadGrafanaView(view, {
+    app: $("#" + view + "-filter-app").value,
+    namespace: $("#" + view + "-filter-ns").value,
+  });
+  $("#" + view + "-filter-app").onchange = apply;
+  $("#" + view + "-filter-ns").onchange  = apply;
+  $("#" + view + "-reload").onclick      = apply;
+  const refreshLink = () => {
+    const url = buildGrafanaUrl(view, {
+      app: $("#" + view + "-filter-app").value,
+      namespace: $("#" + view + "-filter-ns").value,
+    });
+    $("#" + view + "-open").href = url || "#";
+  };
+  refreshLink();
+  $("#" + view + "-filter-app").addEventListener("change", refreshLink);
+  $("#" + view + "-filter-ns").addEventListener("change", refreshLink);
+}
+
+function renderGrafanaHelp(view) {
+  const el = $("#" + view + "-help");
+  if (!el) return;
+  if (grafanaIsConfigured(view)) { el.innerHTML = ""; return; }
+  el.innerHTML = `
+    <details open>
+      <summary>⚠️ Intégration Grafana non configurée pour « ${view} »</summary>
+      <ul>
+        ${grafanaConfigError ? `<li>Config Grafana illisible côté backend : <code>${escapeHtml(grafanaConfigError)}</code></li>` : ""}
+        <li>Définir côté backend : <code>GRAFANA_URL</code> (URL racine) et <code>GRAFANA_DASHBOARD_${view.toUpperCase()}</code> (UID du dashboard, visible dans <code>/d/&lt;uid&gt;/…</code>), puis redémarrer l'API.</li>
+        <li>Optionnel : <code>GRAFANA_VAR_APP</code> et <code>GRAFANA_VAR_NAMESPACE</code> (noms des variables de template, ex : <code>var-app</code>, <code>var-namespace</code>).</li>
+        <li>Côté Grafana : <code>allow_embedding = true</code>, accès anonyme en lecture (Viewer) ou SSO, et pas de <code>X-Frame-Options: DENY</code>.</li>
+      </ul>
+    </details>`;
+}
+
+function showGrafanaState(view, kind, html) {
+  const el = $("#" + view + "-state");
+  if (!el) return;
+  el.className = "grafana-state " + (kind || "");
+  el.innerHTML = html;
+  el.hidden = false;
+}
+function hideGrafanaState(view) {
+  const el = $("#" + view + "-state");
+  if (el) el.hidden = true;
+}
+
+function loadGrafanaView(view, opts = {}) {
+  const wrap = $("#" + view + "-frame-wrap");
+  if (!wrap) return;
+  if (!grafanaIsConfigured(view)) {
+    wrap.querySelector("iframe")?.remove();
+    showGrafanaState(view, "error", `
+      <span class="state-icon">${icon("error")}</span>
+      <h3>Intégration Grafana non configurée</h3>
+      <p>Définissez <code>GRAFANA_URL</code> et <code>GRAFANA_DASHBOARD_${view.toUpperCase()}</code> dans l'environnement du backend pour activer cette vue.</p>
+    `);
+    return;
+  }
+  const url = buildGrafanaUrl(view, opts);
+  showGrafanaState(view, "", `
+    <div class="spinner" aria-hidden="true"></div>
+    <h3>Chargement du dashboard ${GRAFANA_VIEWS[view].label}…</h3>
+    <p>Connexion à Grafana en cours.</p>
+  `);
+  wrap.querySelectorAll("iframe").forEach(f => f.remove());
+  const iframe = document.createElement("iframe");
+  iframe.title = `Grafana — ${GRAFANA_VIEWS[view].label}`;
+  iframe.src = url;
+  iframe.loading = "lazy";
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  iframe.allow = "fullscreen";
+  iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-downloads");
+  let loaded = false;
+  const timeout = setTimeout(() => {
+    if (loaded) return;
+    showGrafanaState(view, "error", `
+      <span class="state-icon">${icon("error")}</span>
+      <h3>Grafana ne répond pas</h3>
+      <p>L'iframe n'a pas chargé dans les 20 secondes. Vérifiez :</p>
+      <p>• l'URL <code>${escapeHtml(url)}</code><br>
+         • que <code>allow_embedding = true</code> est activé<br>
+         • que l'en-tête <code>X-Frame-Options</code> autorise cette origine<br>
+         • que vous êtes authentifié sur Grafana dans ce navigateur.</p>
+      <p><a class="text-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">${icon("arrow")}Ouvrir directement dans un onglet</a></p>
+    `);
+  }, 20000);
+  iframe.addEventListener("load", () => {
+    loaded = true;
+    clearTimeout(timeout);
+    try {
+      const ok = iframe.contentWindow && iframe.contentWindow.location.href !== "about:blank";
+      if (ok) hideGrafanaState(view);
+    } catch (_) {
+      hideGrafanaState(view);
+    }
+  });
+  iframe.addEventListener("error", () => {
+    clearTimeout(timeout);
+    showGrafanaState(view, "error", `
+      <span class="state-icon">${icon("error")}</span>
+      <h3>Impossible de charger Grafana</h3>
+      <p>Vérifiez la configuration réseau et les en-têtes d'intégration.</p>
+    `);
+  });
+  wrap.appendChild(iframe);
+}
+
+function renderGrafanaAll() {
+  Object.keys(GRAFANA_VIEWS).forEach(v => {
+    renderGrafanaToolbar(v);
+    renderGrafanaHelp(v);
+    if ($("#view-" + v).classList.contains("active")) loadGrafanaView(v);
+  });
+}
+
+
+/* ============================================================
+ * Événements et démarrage
+ * ============================================================ */
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-view]');if(nav)showView(nav.dataset.view);
+  const app=e.target.closest('[data-app]');if(app)openAppDetail(app.dataset.app);
+  const op=e.target.closest('[data-op]');if(op)openOperation(op.dataset.op);
+});
+$('#collapse').onclick=()=>{const c=$('#shell').classList.toggle('collapsed');$('#collapse').title=c?'Expand navigation':'Collapse navigation';$('#collapse').setAttribute('aria-label',$('#collapse').title)};
+$('.brand').onclick=e=>{e.preventDefault();showView('overview')};
+$('#refresh').onclick=()=>refresh();
+$('#cluster').onchange=async e=>{namespace=e.target.value;store.set('obs_namespace',namespace);await refresh(true);notify('Namespace: '+namespace)};
+$('#global-search').oninput=e=>{showView('applications');$('#app-filter').value=e.target.value;renderApps()};
+$('#app-filter').oninput=renderApps;$('#app-status').onchange=renderApps;$('#alert-filter').onchange=renderAlerts;
+$('#add-app').onclick=()=>{
+  if(!deploying){importMode='zip';$('#application-form').reset();setSteps([]);modeFields();renderNamespaceSelects()}
+  openModal('#app-modal');
+};
+$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal('#app-modal');
+$('#close-detail').onclick=()=>closeModal('#detail-modal');
+$$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&!(deploying&&o.id==='app-modal'))closeModal('#'+o.id)}));
+$('#import-tabs').onclick=e=>{const b=e.target.closest('[data-mode]');if(b&&!deploying){importMode=b.dataset.mode;modeFields()}};
+$('#application-form').onsubmit=submitApplication;
+function setLive(on){clearInterval(liveTimer);if(on)liveTimer=setInterval(()=>refresh(true),30000)}
+$('#live-updates').onchange=e=>{store.set('obs_live',e.target.checked?'1':'0');setLive(e.target.checked)};
+$('#save-settings').onclick=async()=>{
+  const name=$('#workspace-name').value.trim();if(!name){notify('Enter a workspace name');return}
+  store.set('obs_workspace',name);$('.workspace>div').firstChild.textContent=name;
+  apiBase=$('#backend-url').value.trim().replace(/\/$/,'');apiKey=$('#api-key').value;
+  if(apiBase)store.set('obs_api_base',apiBase);else store.del('obs_api_base');
+  if(apiKey)store.set('obs_api_key',apiKey,'session');else store.del('obs_api_key','session');
+  Object.keys(detailCache).forEach(k=>delete detailCache[k]);namespaces=[];
+  await loadGrafanaConfig();await refresh(true);notify(errors.namespaces||'Connected to the backend');
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')$$('.overlay.open').forEach(o=>{if(!(deploying&&o.id==='app-modal'))closeModal('#'+o.id)});
+  if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();$('#global-search').focus()}
+  if(e.key==='Tab'){const modal=$('.overlay.open');if(modal){const nodes=Array.from(modal.querySelectorAll('button,input,select,[tabindex="0"]')).filter(n=>!n.disabled),first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}}
+});
+$('#download').onclick=e=>{e.preventDefault();const blob=new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='observability.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+(async function init(){
+  const ws=store.get('obs_workspace');if(ws)$('.workspace>div').firstChild.textContent=ws;
+  $('#workspace-name').value=ws||'Workspace';
+  const live=store.get('obs_live')==='1';$('#live-updates').checked=live;
+  renderNav();modeFields();renderAll();
+  await loadGrafanaConfig();
+  await refresh(true);
+  setLive(live);
+})();
+</script>
+</body>
+</html>
